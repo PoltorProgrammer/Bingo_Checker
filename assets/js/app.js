@@ -271,6 +271,8 @@ function renderCalledNumbers() {
   });
 }
 
+let winnerCount = 0;   // winning sections after the last render (used to spot a NEW bingo)
+
 function renderResults(sortedTables) {
   const winners = [];   // one entry per winning section
   sortedTables.forEach(t => {
@@ -279,6 +281,7 @@ function renderResults(sortedTables) {
     });
   });
 
+  winnerCount = winners.length;
   const winning = winners.length > 0;
   document.body.classList.toggle('winning', winning);   // switches the whole page theme
   winnerPanel.hidden = !winning;
@@ -473,7 +476,15 @@ function addCalledNumber() {
   recordChange({ type: 'add', num });
   singleNumberInput.value = '';
   singleNumberInput.focus();
+  const winnersBefore = winnerCount;
   refreshAll();
+  // This number completed a section: go to the top so the BINGO! box is in view
+  if (winnerCount > winnersBefore) scrollToTop();
+}
+
+function scrollToTop() {
+  const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
 }
 
 function recordChange(action) {
