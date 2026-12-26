@@ -9,16 +9,21 @@
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
-  <header class="page-header">
-    <h1>Bingo Checker</h1>
-    <button id="clearNumbersBtn" class="clear-btn" type="button">Clear All</button>
-  </header>
-
   <!-- Big winner banner: only visible while some section is complete -->
   <section id="winnerPanel" class="winner-panel" aria-live="assertive" hidden></section>
 
-  <!-- Type a number and press Enter to add it -->
+  <!-- The 5 cards nearest to winning, closest at the bottom, right above the input -->
   <section>
+    <div class="section-head">
+      <h2>Closest to winning</h2>
+      <!-- e.g. "+ 6 more cards also 4 left." (kept next to the title so it adds no line) -->
+      <span id="closestNote" class="closest-note"></span>
+    </div>
+    <div id="closestContainer"></div>
+  </section>
+
+  <!-- Type a number and press Enter to add it -->
+  <section class="add-number">
     <label for="singleNumberInput">Add Number:</label>
     <input
       type="text"
@@ -31,9 +36,11 @@
       enterkeyhint="done"
       autofocus
     />
-    <button id="undoBtn" class="icon-btn" type="button" title="Undo last change" aria-label="Undo last change">&larr;</button>
-    <!-- Red warning message for duplicates or invalid input -->
+    <!-- Red warning for duplicates / invalid input: sits between the input and the undo button -->
     <span id="warningMsg" role="alert"></span>
+    <button id="undoBtn" class="icon-btn" type="button" title="Undo last change" aria-label="Undo last change">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+    </button>
   </section>
 
   <!-- All numbers called so far -->
@@ -42,17 +49,7 @@
     <div id="calledNumbersContainer">
       <p>No numbers called yet.</p>
     </div>
-  </section>
-
-  <!-- Winning subsections -->
-  <section>
-    <h2>Results</h2>
-    <div id="resultsContainer" aria-live="polite">
-      <p>No winners yet.</p>
-    </div>
-
-    <h3>Closest to winning</h3>
-    <div id="closestContainer"></div>
+    <button id="clearNumbersBtn" class="clear-btn" type="button">Clear All</button>
   </section>
 
   <!-- Tables, sorted by how close they are to winning -->

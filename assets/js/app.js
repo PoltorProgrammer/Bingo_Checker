@@ -28,6 +28,7 @@ const sectionsDefinition = [
 // Where each section sits on a card, in the same order as sectionsDefinition.
 const SECTION_NAMES = ['top left', 'top right', 'middle left', 'middle right', 'bottom left', 'bottom right'];
 const TOP_CLOSEST = 5;   // how many cards the "closest to winning" summary lists
+const RECENT_COUNT = 5;  // how many of the latest called numbers are highlighted
 
 function getSectionIndex(row, col) {
   return sectionsDefinition.findIndex(s =>
@@ -44,8 +45,8 @@ const undoBtn = document.getElementById('undoBtn');
 const clearNumbersBtn = document.getElementById('clearNumbersBtn');
 const warningMsg = document.getElementById('warningMsg');
 const calledNumbersContainer = document.getElementById('calledNumbersContainer');
+const closestNote = document.getElementById('closestNote');
 const winnerPanel = document.getElementById('winnerPanel');
-const resultsContainer = document.getElementById('resultsContainer');
 const BASE_TITLE = document.title;
 const closestContainer = document.getElementById('closestContainer');
 const tablesContainer = document.getElementById('tablesContainer');
@@ -250,12 +251,17 @@ function renderCalledNumbers() {
     return;
   }
 
+  // The last RECENT_COUNT numbers called, newest = 1, get a fading highlight (recent-1 ... recent-5)
+  const recentRank = new Map();
+  called.slice(-RECENT_COUNT).reverse().forEach((num, i) => recentRank.set(num, i + 1));
+
   // Shown in ascending order; `called` itself stays in call order.
   // Clicking a chip removes it (the back arrow brings it back).
   [...called].sort((a, b) => a - b).forEach(num => {
     const tag = document.createElement('button');
     tag.type = 'button';
     tag.className = 'called-number-tag';
+    if (recentRank.has(num)) tag.classList.add('recent', `recent-${recentRank.get(num)}`);
     tag.title = `Click to remove ${num}`;
     tag.setAttribute('aria-label', `Remove called number ${num}`);
     tag.textContent = num;
@@ -276,9 +282,7 @@ function renderResults(sortedTables) {
   const winning = winners.length > 0;
   document.body.classList.toggle('winning', winning);   // switches the whole page theme
   winnerPanel.hidden = !winning;
-  resultsContainer.hidden = winning;                    // winners are shown big, at the top
   winnerPanel.innerHTML = '';
-  resultsContainer.innerHTML = '<p>No winners yet.</p>';
 
   if (!winning) {
     document.title = BASE_TITLE;
@@ -354,6 +358,7 @@ function shortName(name) {
 */
 function renderClosest(sortedTables) {
   closestContainer.innerHTML = '';
+  closestNote.textContent = '';
 
   const contenders = sortedTables.filter(t => t.score > 0);
   if (called.length === 0 || contenders.length === 0) {
@@ -375,8 +380,9 @@ function renderClosest(sortedTables) {
     head.appendChild(th);
   });
 
+  // Closest card goes LAST so it sits right above the Add Number input
   const body = table.createTBody();
-  shown.forEach(t => {
+  [...shown].reverse().forEach(t => {
     // every section that is as close as the card's best one (usually just one)
     const bestSections = t.uncalled
       .map((count, i) => (count === t.score ? i : -1))
@@ -387,7 +393,12 @@ function renderClosest(sortedTables) {
       if (k === 0) row.className = 'first-of-card';
 
       const cardCell = row.insertCell();
-      cardCell.textContent = k === 0 ? shortName(t.name) : '';
+      if (k === 0) {
+        const badge = document.createElement('span');
+        badge.className = 'card-badge';
+        badge.textContent = shortName(t.name);
+        cardCell.appendChild(badge);
+      }
 
       const sectionCell = row.insertCell();
       sectionCell.textContent = `${sectionIdx + 1} `;
@@ -396,7 +407,10 @@ function renderClosest(sortedTables) {
       where.textContent = `(${SECTION_NAMES[sectionIdx]})`;
       sectionCell.appendChild(where);
 
-      row.insertCell().textContent = t.score;
+      const leftPill = document.createElement('span');
+      leftPill.className = 'left-pill' + (t.score === 1 ? ' left-one' : '');   // 1 left = about to win
+      leftPill.textContent = t.score;
+      row.insertCell().appendChild(leftPill);
 
       const missingCell = row.insertCell();
       t.sections[sectionIdx]
@@ -410,16 +424,14 @@ function renderClosest(sortedTables) {
         });
     });
   });
-  closestContainer.appendChild(table);
 
+  // The left-out cards tie with the farthest one shown (top row); the note sits by the title
   const lastScore = shown[shown.length - 1].score;
   const tiedLeftOut = contenders.slice(TOP_CLOSEST).filter(t => t.score === lastScore).length;
   if (tiedLeftOut > 0) {
-    const note = document.createElement('p');
-    note.className = 'closest-note';
-    note.textContent = `+ ${tiedLeftOut} more card${tiedLeftOut === 1 ? '' : 's'} also ${lastScore} left.`;
-    closestContainer.appendChild(note);
+    closestNote.textContent = `+ ${tiedLeftOut} more card${tiedLeftOut === 1 ? '' : 's'} also ${lastScore} left.`;
   }
+  closestContainer.appendChild(table);
 }
 
 function refreshAll() {
@@ -444,14 +456,14 @@ function addCalledNumber() {
   if (!raw) return;
 
   if (!/^\d{1,2}$/.test(raw) || Number(raw) < 1 || Number(raw) > MAX_NUMBER) {
-    showWarning(`Enter a whole number between 1 and ${MAX_NUMBER}!`);
+    showWarning(`Use a number from 1 to ${MAX_NUMBER}!`);
     singleNumberInput.select();
     return;
   }
 
   const num = Number(raw); // "07" -> 7
   if (calledSet.has(num)) {
-    showWarning(`Number "${num}" is already called!`);
+    showWarning(`"${num}" already called!`);
     singleNumberInput.select();
     return;
   }

@@ -7,16 +7,9 @@ body {
   background: #f7f7f7;
 }
 
-h1, h2 {
+h2 {
   margin-top: 0;
-}
-
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+  font-size: 1.1em;   /* small enough that the Closest note fits next to its title on a phone */
 }
 
 section {
@@ -27,14 +20,6 @@ section {
 }
 
 /* Input and button styling */
-input[type="text"] {
-  padding: 8px;
-  margin-right: 5px;
-  width: 90px;
-  font-size: 16px; /* avoids iOS zoom-on-focus */
-  box-sizing: border-box;
-}
-
 button {
   padding: 8px 12px;
   cursor: pointer;
@@ -45,21 +30,98 @@ button:disabled {
   opacity: 0.5;
 }
 
-/* Undo: a square back-arrow button next to the input */
-.icon-btn {
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  font-size: 20px;
-  line-height: 1;
-  vertical-align: middle;
+/* "Add Number" row: label, big centred input, undo arrow - all on one line */
+.add-number {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 15px;
 }
 
-/* Red warning message for duplicates or invalid input */
-#warningMsg {
-  color: red;
-  margin-left: 10px;
+.add-number label {
+  font-weight: 600;
+  color: #333;
+}
+
+.add-number input[type="text"] {
+  width: 76px;
+  height: 40px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  background: #f3fbf5;
+  border: 2px solid #b9c4bd;
+  border-radius: 8px;
+  font-size: 20px;             /* 16px+ avoids iOS zoom-on-focus */
   font-weight: bold;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.add-number input[type="text"]::placeholder {
+  color: #aab3ad;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+.add-number input[type="text"]:focus {
+  border-color: #2e9e55;
+  box-shadow: 0 0 0 3px rgba(46, 158, 85, 0.22);
+}
+
+/* turns red while a warning is showing */
+.add-number:has(#warningMsg:not(:empty)) input[type="text"] {
+  border-color: #d93025;
+  background: #fff5f4;
+  box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.15);
+}
+
+/* Undo: a square button with a curved back-arrow icon (inline SVG) */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;           /* pushes the button to the right edge of the row */
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: #fff;
+  color: #4a5560;
+  border: 2px solid #b9c4bd;
+  border-radius: 8px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: #f3fbf5;
+  border-color: #2e9e55;
+  color: #1d7a40;
+}
+
+.icon-btn:active:not(:disabled) {
+  background: #e3f4e8;
+}
+
+.icon-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(46, 158, 85, 0.22);
+}
+
+.icon-btn:disabled {
+  opacity: 0.4;
+}
+
+/* Red warning for duplicates / invalid input. It lives in the row, between the
+   input and the undo button, and is at most two short lines so the row never grows. */
+#warningMsg {
+  flex: 1;
+  min-width: 0;
+  color: #d93025;
+  font-size: 0.75em;
+  font-weight: bold;
+  line-height: 1.15;
+  text-align: center;
+  margin: -6px 0;               /* a 3rd line on a very narrow screen can't make the row taller */
 }
 
 /****************************************
@@ -86,77 +148,137 @@ button:disabled {
   cursor: pointer;
 }
 
+/* The 5 latest numbers fade from strong orange (newest) to pale (5th newest).
+   Must stay above the hover rule so hovering still shows the red "remove" tint. */
+.called-number-tag.recent-1 { background: #ff8a1f; color: #3a1c00; }
+.called-number-tag.recent-2 { background: #ffa94d; }
+.called-number-tag.recent-3 { background: #ffc380; }
+.called-number-tag.recent-4 { background: #ffdbb0; }
+.called-number-tag.recent-5 { background: #ffeed8; }
+
 .called-number-tag:hover,
 .called-number-tag:focus-visible {
   background: #f3c4c4;
 }
 
 /****************************************
- * RESULTS SECTION
+ * CLOSEST TO WINNING
  ****************************************/
-#resultsContainer p {
+#closestContainer p {
   margin: 5px 0;
-}
-
-#resultsContainer + h3 {
-  margin: 18px 0 6px;
 }
 
 /* "Closest to winning" summary */
 .closest-table {
   border-collapse: collapse;
   width: 100%;
-  max-width: 640px;
 }
 
+/* small, quiet column headers */
 .closest-table th {
   text-align: left;
-  font-size: 0.85em;
-  color: #666;
-  font-weight: normal;
-  padding: 4px 10px 4px 0;
-  border-bottom: 1px solid #ddd;
+  font-size: 0.68em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #999;
+  font-weight: 600;
+  padding: 0 8px 4px 0;
 }
 
 .closest-table td {
-  padding: 5px 10px 5px 0;
-  vertical-align: top;
+  padding: 4px 8px 4px 0;
+  vertical-align: middle;
 }
 
+/* card, section and left stay as narrow as their content; "missing" takes the rest */
+.closest-table th:nth-child(-n+3),
+.closest-table td:nth-child(-n+3) {
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* a thin line between cards (not between the rows of one card) */
 .closest-table tr.first-of-card td {
   border-top: 1px solid #eee;
-  font-weight: bold;
-}
-
-.closest-table tr.first-of-card td:nth-child(n+2) {
-  font-weight: normal;
 }
 
 .closest-table tbody tr:first-child td {
   border-top: none;
 }
 
+/* the closest card (last row) gets a soft highlight */
+.closest-table tbody tr:last-child td {
+  background: #fffbe6;
+}
+.closest-table tbody tr:last-child td:first-child { border-radius: 6px 0 0 6px; }
+.closest-table tbody tr:last-child td:last-child  { border-radius: 0 6px 6px 0; }
+
+.card-badge {
+  display: inline-block;
+  min-width: 1.9em;
+  padding: 1px 6px;
+  background: #2f3b4a;
+  color: #fff;
+  border-radius: 6px;
+  font-size: 0.9em;
+  font-weight: bold;
+  text-align: center;
+}
+
 .section-where {
-  color: #777;
+  color: #8a8a8a;
+  font-size: 0.8em;
+}
+
+.left-pill {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 6px;
+  background: #eceff3;
+  color: #444;
+  border-radius: 10px;
   font-size: 0.85em;
+  font-weight: bold;
+  text-align: center;
+}
+
+.left-pill.left-one {
+  background: #ffcf33;
+  color: #4a3700;
 }
 
 .missing-num {
   display: inline-block;
-  min-width: 1.8em;
-  margin: 0 4px 2px 0;
-  padding: 1px 6px;
+  min-width: 1.7em;
+  margin: 1px 2px 1px 0;
+  padding: 0 4px;
   background: #fff3b0;
-  border: 1px solid #e6d56b;
+  border: 1px solid #ecd978;
   border-radius: 4px;
+  font-size: 0.85em;
+  line-height: 1.5;
   text-align: center;
   font-weight: bold;
 }
 
+/* title on the left, "+ N more cards also X left." on the right, same line */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  margin-bottom: 0.83em;
+}
+
+.section-head h2 {
+  margin: 0;
+}
+
 .closest-note {
-  margin: 6px 0 0;
   color: #777;
-  font-size: 0.9em;
+  font-size: 0.75em;
+  white-space: nowrap;
 }
 
 /****************************************
@@ -277,6 +399,7 @@ button:disabled {
  * CLEAR ALL NUMBERS BUTTON
  ****************************************/
 .clear-btn {
+  margin-top: 12px;
   background-color: red;
   color: white;
   padding: 10px 15px;
@@ -299,11 +422,6 @@ body {
 
 body.winning {
   background: linear-gradient(160deg, #0a3d2c 0%, #167a4a 50%, #e8a800 125%) fixed;
-}
-
-body.winning h1 {
-  color: #ffe27a;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
 
 body.winning section {
