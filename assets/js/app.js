@@ -396,12 +396,11 @@ function renderClosest(sortedTables) {
       if (k === 0) row.className = 'first-of-card';
 
       const cardCell = row.insertCell();
-      if (k === 0) {
-        const badge = document.createElement('span');
-        badge.className = 'card-badge';
-        badge.textContent = shortName(t.name);
-        cardCell.appendChild(badge);
-      }
+      // the card number is on every row (so a row is never anonymous); the repeats are paler
+      const badge = document.createElement('span');
+      badge.className = 'card-badge' + (k === 0 ? '' : ' card-badge-repeat');
+      badge.textContent = shortName(t.name);
+      cardCell.appendChild(badge);
 
       const sectionCell = row.insertCell();
       sectionCell.textContent = `${sectionIdx + 1} `;

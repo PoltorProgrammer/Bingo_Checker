@@ -225,6 +225,10 @@ button:disabled {
   text-align: center;
 }
 
+.card-badge-repeat {
+  background: #8a97a6;      /* same card, second tied section: paler badge */
+}
+
 .section-where {
   color: #8a8a8a;
   font-size: 0.8em;
