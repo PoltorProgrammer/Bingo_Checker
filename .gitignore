@@ -1,0 +1,12 @@
+# Excel lock/temp files created while a workbook is open
+~$*.xlsx
+.~lock.*
+
+# Backup written by tools/add_table.py before each append
+*.xlsx.bak
+*.tmp.xlsx
+
+# Python
+__pycache__/
+*.pyc
+.venv/

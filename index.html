@@ -2,30 +2,41 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Bingo Checker - Advanced Features</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bingo Checker</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/favicon.ico" sizes="48x48" />
+  <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
-  <h1>Bingo Checker</h1>
+  <header class="page-header">
+    <h1>Bingo Checker</h1>
+    <button id="clearNumbersBtn" class="clear-btn" type="button">Clear All</button>
+  </header>
 
-  <!-- Clear All Numbers Button -->
-  <button id="clearNumbersBtn" class="clear-btn">Clear All Numbers</button>
+  <!-- Big winner banner: only visible while some section is complete -->
+  <section id="winnerPanel" class="winner-panel" aria-live="assertive" hidden></section>
 
-  <!-- Enter one number at a time + button to add -->
+  <!-- Type a number and press Enter to add it -->
   <section>
-    <label for="singleNumberInput">Add Called Number:</label>
-    <!-- Changed from type="text" to type="tel" -->
+    <label for="singleNumberInput">Add Number:</label>
     <input
-      type="tel"
+      type="text"
+      inputmode="numeric"
+      pattern="[0-9]*"
+      autocomplete="off"
       id="singleNumberInput"
       placeholder="e.g. 17"
+      maxlength="2"
+      enterkeyhint="done"
+      autofocus
     />
-    <button id="addNumberBtn">Add Number</button>
+    <button id="undoBtn" class="icon-btn" type="button" title="Undo last change" aria-label="Undo last change">&larr;</button>
     <!-- Red warning message for duplicates or invalid input -->
-    <span id="warningMsg"></span>
+    <span id="warningMsg" role="alert"></span>
   </section>
 
-  <!-- Display all "drawn" numbers so far -->
+  <!-- All numbers called so far -->
   <section>
     <h2>Called Numbers</h2>
     <div id="calledNumbersContainer">
@@ -33,21 +44,23 @@
     </div>
   </section>
 
-  <!-- Results Section to show winning subsections -->
+  <!-- Winning subsections -->
   <section>
-    <h2>Results (Winning Subsections)</h2>
-    <div id="resultsContainer">
+    <h2>Results</h2>
+    <div id="resultsContainer" aria-live="polite">
       <p>No winners yet.</p>
     </div>
+
+    <h3>Closest to winning</h3>
+    <div id="closestContainer"></div>
   </section>
 
-  <!-- Tables Section -->
+  <!-- Tables, sorted by how close they are to winning -->
   <section>
     <h2>Tables</h2>
-    <!-- We'll render the Bingo tables here (in a 3-column layout) -->
     <div id="tablesContainer"></div>
   </section>
 
-  <script src="script.js"></script>
+  <script src="assets/js/app.js"></script>
 </body>
 </html>
