@@ -303,7 +303,7 @@ button:disabled {
 }
 
 /****************************************
- * BINGO TABLES
+ * BINGO TABLES  ("dauber" style: pastel cards, called numbers get a round yellow mark)
  ****************************************/
 .bingo-table {
   border-collapse: collapse;
@@ -317,20 +317,20 @@ button:disabled {
   font-weight: bold;
 }
 
-/* Keep each table in a "card"-like box for clarity */
+/* each table sits in its own rounded card */
 .table-wrapper {
   background: #fff;
-  border-radius: 5px;
-  padding: 5px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 8px;
 }
 
 .table-wrapper.has-winner {
-  outline: 3px solid #2e9e45;
+  outline: 3px solid #1f9d55;
 }
 
 .bingo-table caption {
-  font-weight: bold;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
   text-align: left;
 }
 
@@ -339,64 +339,61 @@ button:disabled {
 .caption-row {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
+}
+
+.caption-row > span:first-child {
+  font-weight: bold;
 }
 
 .table-status {
+  font-size: 0.8em;
   font-weight: normal;
-  color: #555;
+  color: #64748b;
 }
 
 .has-winner .table-status {
-  color: #2e9e45;
+  color: #15803d;
   font-weight: bold;
 }
 
 .bingo-table td {
-  border: 1px solid #ccc;
-  padding: 5px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  padding: 6px 0;
   text-align: center;
+  font-size: 0.9em;
+  font-weight: 700;
 }
 
+/* thick white lines separate the six 3 x 5 sections */
+.bingo-table td.sec-gap-right  { border-right: 3px solid #fff; }
+.bingo-table td.sec-gap-bottom { border-bottom: 3px solid #fff; }
+
 /****************************************
- * BASE COLORS FOR TABLES
+ * BASE COLORS + SUBSECTION SHADES
  ****************************************/
-/* The color of each table stays the same, regardless of its sorted position. */
-.table-odd td {
-  background-color: #d0ebff; /* pastel blue */
-}
-.table-even td {
-  background-color: #ffdede; /* pastel red */
-}
+/* The color of each table stays the same, regardless of its sorted position.
+   Sections #1, #4, #5 are slightly lighter than #2, #3, #6. */
+.table-odd .sub-normal  { background-color: #d6e9fb; }  /* pastel blue */
+.table-odd .sub-lighter { background-color: #eaf3fd; }
+.table-even .sub-normal  { background-color: #fbdada; } /* pastel red */
+.table-even .sub-lighter { background-color: #fdeeee; }
 
 /****************************************
- * SUBSECTION COLORS
- ****************************************/
-/* Slightly lighter colors for subsections #1, #4, #5 */
-.table-odd .sub-lighter {
-  background-color: #e6f3ff; /* lighter pastel blue */
-}
-.table-even .sub-lighter {
-  background-color: #ffecec; /* lighter pastel red */
-}
-/* Normal base colors for subsections #2, #3, #6 */
-.table-odd .sub-normal {
-  background-color: #d0ebff;
-}
-.table-even .sub-normal {
-  background-color: #ffdede;
-}
-
-/****************************************
- * HIGHLIGHT CALLED NUMBERS + WINNING SECTIONS
+ * CALLED NUMBERS (round yellow "dauber") + WINNING SECTIONS (green)
  ****************************************/
 .bingo-table td.highlight {
-  background-color: yellow !important;
+  background-image: radial-gradient(circle closest-side, #ffd60a 82%, #e3a900 92%, transparent 100%);
+  background-size: 26px 26px;
+  background-repeat: no-repeat;
+  background-position: center;
+  color: #3b2a00;
 }
 
-/* A fully-called section turns green */
+/* A fully-called section: the marks turn green */
 .bingo-table td.highlight.section-won {
-  background-color: #7be08f !important;
-  font-weight: bold;
+  background-image: radial-gradient(circle closest-side, #1f9d55 82%, #137a3e 92%, transparent 100%);
+  color: #fff;
 }
 
 /****************************************

@@ -200,6 +200,8 @@ function buildTables() {
         td.textContent = num;
         const section = getSectionIndex(row, col);
         td.classList.add(sectionsDefinition[section].lighter ? 'sub-lighter' : 'sub-normal');
+        if (col === 4) td.classList.add('sec-gap-right');                 // wider line between sections
+        if (row % 3 === 2 && row < 8) td.classList.add('sec-gap-bottom');
         t.cells.push({ td, num, section });
         rowEl.appendChild(td);
       });
