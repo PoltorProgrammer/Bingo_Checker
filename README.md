@@ -1,5 +1,7 @@
 # Bingo Checker
 
+[![Open the app](https://img.shields.io/badge/%E2%96%B6%20Open%20the%20app-GitHub%20Pages-2e9e55?style=for-the-badge&logo=github&logoColor=white)](https://poltorprogrammer.github.io/Bingo_Checker/)
+
 Enter the numbers as they are called; the page highlights them on every table, ranks the
 tables by how close they are to winning, and announces winning sections.
 Called numbers are saved in the browser, so a refresh doesn't lose the game.
