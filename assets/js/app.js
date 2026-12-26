@@ -483,8 +483,17 @@ function addCalledNumber() {
 }
 
 function scrollToTop() {
+  // On a phone the open keyboard keeps the focused input in view, which fights the scroll
+  // and leaves the BINGO! box half cut off. Dropping the focus (and so the keyboard) lets
+  // the page go all the way up; tap the input again to carry on. Desktop keeps the focus.
+  const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  if (touch) singleNumberInput.blur();
+
   const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+
+  // If anything pulled the page back down meanwhile (keyboard closing, layout shifting), finish the job
+  setTimeout(() => { if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'auto' }); }, 600);
 }
 
 function recordChange(action) {
